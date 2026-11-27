@@ -40,5 +40,5 @@ class DeckBuilder:
     def print_deck_size(self):
         print(len(self.deck))
     
-    def get_deck(self) -> dict[CardColour, int]:
+    def get_deck(self) -> list[Card]:
         return self.deck

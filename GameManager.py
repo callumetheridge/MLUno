@@ -3,18 +3,13 @@ from Dealer import *
 from CardColour import *
 from InOutHandler import *
 from MoveHandler import *
+from Bot import *
 
 class GameManager:
     def __init__(self, player_count: int):
         deck_builder = DeckBuilder()
         self.dealer = Dealer(deck_builder, player_count)
         self.player_count = self.dealer.get_player_count()
-
-    def play_card(self, card: Card, player_number: int):
-        pass
-        
-    def handle_pickups(self):
-        pass
     
     def increment_player_index(self, current_player_index: int) -> int:
         return (current_player_index + 1) % self.player_count
@@ -32,6 +27,7 @@ class GameManager:
         
         in_out_handler = InOutHandler()
         move_handler = MoveHandler(hands)
+        players = [Bot(BotType.RANDOM), Bot(BotType.RANDOM), Bot(BotType.RANDOM), Bot(BotType.RANDOM)]
         
         while running:
             previous_card = placed_cards[-1]
@@ -40,6 +36,7 @@ class GameManager:
             
             if not has_valid_card:
                 updated_pickup_count = pickup_count if pickup_count != 0 else 1
+                self.dealer.handle_deck_refill(updated_pickup_count, placed_cards)
                 self.dealer.pickup_cards(updated_pickup_count, current_player_index)
                 in_out_handler.show_pickup(hands[current_player_index], updated_pickup_count, current_player_index + 1)
                 play_from_pickup = False
@@ -61,7 +58,7 @@ class GameManager:
                     continue
             
             else:
-                next_card = in_out_handler.get_next_card(hands[current_player_index], previous_card, current_player_index + 1, False)
+                next_card = players[current_player_index].get_next_card(previous_card, hands[current_player_index])
                 hands[current_player_index].remove(next_card)
             
             if len(hands[current_player_index]) == 0:

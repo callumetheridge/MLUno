@@ -1,5 +1,6 @@
 from Card import *
 from DeckBuilder import *
+import random
 
 class Dealer:
     def __init__(self, deck_builder: DeckBuilder, player_count: int):
@@ -35,6 +36,14 @@ class Dealer:
     def pickup_cards(self, amount: int, current_player_index: int):
         for _ in range(amount):
             self.hands[current_player_index].append(self.get_next_card())
+            
+    def handle_deck_refill(self, pickup_amount: int, placed_cards: list[Card]):
+        if (len(self.deck) >= pickup_amount):
+            return
+        
+        placed_cards = placed_cards.copy()
+        random.shuffle(placed_cards)
+        self.deck.extend(placed_cards)
 
     def print_hands(self):
         for i in range(self.player_count):
